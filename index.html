@@ -47,28 +47,56 @@
         class="tab is-active"
         role="tab"
         aria-selected="true"
-        data-tab="estimates"
-        id="tab-estimates"
-      >
-        Estimates
-      </button>
-      <button
-        class="tab"
-        role="tab"
-        aria-selected="false"
         data-tab="timeline"
         id="tab-timeline"
       >
         Timeline
       </button>
+      <button
+        class="tab"
+        role="tab"
+        aria-selected="false"
+        data-tab="estimates"
+        id="tab-estimates"
+      >
+        Estimates
+      </button>
     </nav>
 
     <main>
       <section
-        id="panel-estimates"
+        id="panel-timeline"
         class="panel is-active"
         role="tabpanel"
+        aria-labelledby="tab-timeline"
+      >
+        <div class="table-wrap">
+          <table class="timeline-table" id="timelineTable">
+            <thead>
+              <tr>
+                <th class="col-no">No.</th>
+                <th>Code</th>
+                <th>Discipline</th>
+                <th>Release</th>
+                <th>PT1 deployment</th>
+                <th>PT1 Start</th>
+                <th>pre-ITL Delivery</th>
+                <th>ITL Delivery</th>
+                <th>UVT WMR Start</th>
+                <th>UVT CIS Start</th>
+              </tr>
+            </thead>
+            <tbody id="timelineBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section
+        id="panel-estimates"
+        class="panel"
+        role="tabpanel"
         aria-labelledby="tab-estimates"
+        hidden
       >
         <div class="panel__meta">
           <p class="panel__sync" id="budgetSyncMeta"></p>
@@ -102,34 +130,6 @@
                 <td id="sumBudget"></td>
               </tr>
             </tfoot>
-          </table>
-        </div>
-      </section>
-
-      <section
-        id="panel-timeline"
-        class="panel"
-        role="tabpanel"
-        aria-labelledby="tab-timeline"
-        hidden
-      >
-        <div class="table-wrap">
-          <table class="timeline-table" id="timelineTable">
-            <thead>
-              <tr>
-                <th class="col-no">No.</th>
-                <th>Code</th>
-                <th>Discipline</th>
-                <th>Release</th>
-                <th>PT1 deployment</th>
-                <th>PT1 Start</th>
-                <th>pre-ITL Delivery</th>
-                <th>ITL Delivery</th>
-                <th>UVT WMR Start</th>
-                <th>UVT CIS Start</th>
-              </tr>
-            </thead>
-            <tbody id="timelineBody"></tbody>
           </table>
         </div>
       </section>
