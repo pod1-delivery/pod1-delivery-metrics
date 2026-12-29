@@ -5,28 +5,6 @@
   "disciplines": [
     {
       "no": 1,
-      "discipline": "Football",
-      "code": "FBL",
-      "originalEstimate": 228.4,
-      "bugFixingBuffer": null,
-      "otherBuffers": null,
-      "jiraFilterId": 30015,
-      "jiraFilterLabel": "FBL - all ticket types",
-      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30015"
-    },
-    {
-      "no": 2,
-      "discipline": "Hockey",
-      "code": "HOC",
-      "originalEstimate": null,
-      "bugFixingBuffer": null,
-      "otherBuffers": null,
-      "jiraFilterId": 30016,
-      "jiraFilterLabel": "HOC - all ticket types",
-      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30016"
-    },
-    {
-      "no": 3,
       "discipline": "Squash",
       "code": "SQU",
       "originalEstimate": 53.52,
@@ -37,20 +15,7 @@
       "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30017"
     },
     {
-      "no": 4,
-      "discipline": "Baseball",
-      "code": "BSB",
-      "originalEstimate": 137.52,
-      "bugFixingBuffer": 6.35,
-      "bugFixingBufferNote": "ITL bug fixing",
-      "otherBuffers": null,
-      "otherBuffersNote": null,
-      "jiraFilterId": 29472,
-      "jiraFilterLabel": "BSB - all ticket types",
-      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=29472"
-    },
-    {
-      "no": 5,
+      "no": 2,
       "discipline": "Fencing",
       "code": "FEN",
       "originalEstimate": 93.92,
@@ -63,7 +28,53 @@
       "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=29474"
     },
     {
+      "no": 3,
+      "discipline": "Football",
+      "code": "FBL",
+      "originalEstimate": 228.4,
+      "bugFixingBuffer": null,
+      "otherBuffers": null,
+      "jiraFilterId": 30015,
+      "jiraFilterLabel": "FBL - all ticket types",
+      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30015"
+    },
+    {
+      "no": 4,
+      "discipline": "Volleyball",
+      "code": "VVO",
+      "originalEstimate": 119.41,
+      "bugFixingBuffer": null,
+      "otherBuffers": null,
+      "jiraFilterId": 30018,
+      "jiraFilterLabel": "VVO - all ticket types",
+      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30018"
+    },
+    {
+      "no": 5,
+      "discipline": "Baseball",
+      "code": "BSB",
+      "originalEstimate": 137.52,
+      "bugFixingBuffer": 6.35,
+      "bugFixingBufferNote": "ITL bug fixing",
+      "otherBuffers": null,
+      "otherBuffersNote": null,
+      "jiraFilterId": 29472,
+      "jiraFilterLabel": "BSB - all ticket types",
+      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=29472"
+    },
+    {
       "no": 6,
+      "discipline": "Judo",
+      "code": "JUD",
+      "originalEstimate": 96.86,
+      "bugFixingBuffer": null,
+      "otherBuffers": null,
+      "jiraFilterId": 30019,
+      "jiraFilterLabel": "JUD - all ticket types",
+      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30019"
+    },
+    {
+      "no": 7,
       "discipline": "Lacrosse",
       "code": "LAC",
       "originalEstimate": 119.86,
@@ -76,26 +87,15 @@
       "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=29523"
     },
     {
-      "no": 7,
-      "discipline": "Volleyball",
-      "code": "VVO",
-      "originalEstimate": 119.41,
-      "bugFixingBuffer": null,
-      "otherBuffers": null,
-      "jiraFilterId": 30018,
-      "jiraFilterLabel": "VVO - all ticket types",
-      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30018"
-    },
-    {
       "no": 8,
-      "discipline": "Judo",
-      "code": "JUD",
-      "originalEstimate": 96.86,
+      "discipline": "Hockey",
+      "code": "HOC",
+      "originalEstimate": null,
       "bugFixingBuffer": null,
       "otherBuffers": null,
-      "jiraFilterId": 30019,
-      "jiraFilterLabel": "JUD - all ticket types",
-      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30019"
+      "jiraFilterId": 30016,
+      "jiraFilterLabel": "HOC - all ticket types",
+      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30016"
     },
     {
       "no": 9,
@@ -199,27 +199,16 @@
     {
       "no": 18,
       "discipline": "Wrestling",
-      "code": "WRS",
+      "code": "WRE",
       "originalEstimate": null,
       "bugFixingBuffer": null,
       "otherBuffers": null,
       "jiraFilterId": 30026,
-      "jiraFilterLabel": "WRS - all ticket types",
+      "jiraFilterLabel": "WRE - all ticket types",
       "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30026"
     },
     {
       "no": 19,
-      "discipline": "Handball",
-      "code": "HBL",
-      "originalEstimate": null,
-      "bugFixingBuffer": null,
-      "otherBuffers": null,
-      "jiraFilterId": 30027,
-      "jiraFilterLabel": "HBL - all ticket types",
-      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30027"
-    },
-    {
-      "no": 20,
       "discipline": "3x3 Basketball",
       "code": "BK3",
       "originalEstimate": null,
@@ -230,26 +219,81 @@
       "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30028"
     },
     {
-      "no": 21,
-      "discipline": "Goalball",
-      "code": "GBL",
+      "no": 20,
+      "discipline": "Handball",
+      "code": "HBL",
       "originalEstimate": null,
       "bugFixingBuffer": null,
       "otherBuffers": null,
-      "jiraFilterId": 30029,
-      "jiraFilterLabel": "GBL - all ticket types",
-      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30029"
+      "jiraFilterId": 30027,
+      "jiraFilterLabel": "HBL - all ticket types",
+      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30027"
     },
     {
-      "no": 22,
+      "no": 21,
       "discipline": "Boccia",
-      "code": "BOC",
+      "code": "pBOC",
       "originalEstimate": null,
       "bugFixingBuffer": null,
       "otherBuffers": null,
       "jiraFilterId": 30030,
-      "jiraFilterLabel": "BOC - all ticket types",
+      "jiraFilterLabel": "pBOC - all ticket types",
       "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30030"
+    },
+    {
+      "no": 22,
+      "discipline": "Goalball",
+      "code": "pGBL",
+      "originalEstimate": null,
+      "bugFixingBuffer": null,
+      "otherBuffers": null,
+      "jiraFilterId": 30029,
+      "jiraFilterLabel": "pGBL - all ticket types",
+      "jiraFilterUrl": "https://dgplatform.atlassian.net/issues/?filter=30029"
+    },
+    {
+      "no": 23,
+      "discipline": "Blind Football",
+      "code": "pFBB",
+      "originalEstimate": null,
+      "bugFixingBuffer": null,
+      "otherBuffers": null,
+      "jiraFilterId": null,
+      "jiraFilterLabel": null,
+      "jiraFilterUrl": null
+    },
+    {
+      "no": 24,
+      "discipline": "Para Badminton",
+      "code": "pBDM",
+      "originalEstimate": null,
+      "bugFixingBuffer": null,
+      "otherBuffers": null,
+      "jiraFilterId": null,
+      "jiraFilterLabel": null,
+      "jiraFilterUrl": null
+    },
+    {
+      "no": 25,
+      "discipline": "Para Judo",
+      "code": "pJUD",
+      "originalEstimate": null,
+      "bugFixingBuffer": null,
+      "otherBuffers": null,
+      "jiraFilterId": null,
+      "jiraFilterLabel": null,
+      "jiraFilterUrl": null
+    },
+    {
+      "no": 26,
+      "discipline": "Para Taekwondo",
+      "code": "pTKW",
+      "originalEstimate": null,
+      "bugFixingBuffer": null,
+      "otherBuffers": null,
+      "jiraFilterId": null,
+      "jiraFilterLabel": null,
+      "jiraFilterUrl": null
     }
   ]
 }

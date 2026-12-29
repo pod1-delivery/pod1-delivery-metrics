@@ -2,7 +2,7 @@
   "syncedAt": "2026-12-29T15:12:17.211Z",
   "unit": "MD",
   "secondsPerMd": 28800,
-  "schedule": "Mon–Fri 16:30 Europe/Warsaw",
+  "schedule": "Mon\u2013Fri 16:30 Europe/Warsaw",
   "byCode": {
     "FBL": 318.02,
     "HOC": 105.53,
@@ -21,11 +21,15 @@
     "WPO": 22.05,
     "BOX": 12.96,
     "RU7": 0.88,
-    "WRS": 0,
+    "WRE": 0,
     "HBL": 0,
     "BK3": 0,
-    "GBL": 0,
-    "BOC": 0
+    "pGBL": 0,
+    "pBOC": 0,
+    "pFBB": null,
+    "pBDM": null,
+    "pJUD": null,
+    "pTKW": null
   },
   "meta": {
     "FBL": {
@@ -130,7 +134,7 @@
       "seconds": 25320,
       "md": 0.88
     },
-    "WRS": {
+    "WRE": {
       "filterId": 30026,
       "issueCount": 0,
       "seconds": 0,
@@ -148,13 +152,13 @@
       "seconds": 0,
       "md": 0
     },
-    "GBL": {
+    "pGBL": {
       "filterId": 30029,
       "issueCount": 0,
       "seconds": 0,
       "md": 0
     },
-    "BOC": {
+    "pBOC": {
       "filterId": 30030,
       "issueCount": 0,
       "seconds": 0,

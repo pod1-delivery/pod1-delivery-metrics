@@ -20,11 +20,11 @@ export const FILTERS = [
   { code: "WPO", filterId: 30023 },
   { code: "BOX", filterId: 30024 },
   { code: "RU7", filterId: 30025 },
-  { code: "WRS", filterId: 30026 },
+  { code: "WRE", filterId: 30026 },
   { code: "HBL", filterId: 30027 },
   { code: "BK3", filterId: 30028 },
-  { code: "GBL", filterId: 30029 },
-  { code: "BOC", filterId: 30030 },
+  { code: "pGBL", filterId: 30029 },
+  { code: "pBOC", filterId: 30030 },
 ];
 
 function authHeader() {
