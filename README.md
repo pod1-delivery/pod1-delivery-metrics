@@ -1,6 +1,6 @@
-# POD1 Release Dashboard
+# Pod1 delivery metrics
 
-Simple team board for POD1 delivery estimates. Static site — open in any browser.
+Simple team board for Pod1 delivery estimates. Static site — open in any browser.
 
 ## Tabs
 
@@ -26,9 +26,23 @@ Open http://localhost:8765
 
 ## Budget used
 
-`data/budget-used.json` holds the sum of Jira **Original Estimate** for every issue in each discipline filter, converted to MD (`seconds / 28800`, 1 MD = 8h).
+Budget used = sum of Jira **Original Estimate** per discipline filter, in MD (`seconds / 28800`, 1 MD = 8h).
 
-Each row also links to the saved Jira filter. In Edit mode you can temporarily override a value in this browser.
+- Live values: `/api/budget-used` (Netlify Blobs), refreshed **Mon–Fri at 16:30 Europe/Warsaw**
+- Fallback snapshot: `data/budget-used.json`
+
+### Enable scheduled Jira sync
+
+In [Netlify env vars](https://app.netlify.com/projects/pod1-delivery-metrics/configuration/env) set:
+
+| Variable | Value |
+|---|---|
+| `JIRA_EMAIL` | your Atlassian email |
+| `JIRA_API_TOKEN` | [create token](https://id.atlassian.com/manage-profile/security/api-tokens) |
+| `JIRA_HOST` | `dgplatform.atlassian.net` (optional) |
+| `SYNC_SECRET` | any long random string |
+
+Then redeploy. Manual run: Netlify → Functions → `sync-budget-schedule` → **Run now** (only keeps the run if Warsaw time is ~16:30), or `POST /.netlify/functions/sync-budget-bg` with `Authorization: Bearer $SYNC_SECRET`.
 
 ## Data source
 

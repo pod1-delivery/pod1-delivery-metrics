@@ -273,6 +273,14 @@ main {
   text-align: center;
 }
 
+.buffer-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  min-width: 6.5rem;
+}
+
 .num-input {
   width: 5.5rem;
   padding: 0.35rem 0.45rem;
@@ -294,6 +302,34 @@ main {
 .num-input:disabled::-webkit-outer-spin-button,
 .num-input:disabled::-webkit-inner-spin-button {
   appearance: none;
+}
+
+.note-input {
+  width: 100%;
+  min-width: 7.5rem;
+  max-width: 11rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fffef8;
+  color: var(--muted);
+  font: inherit;
+  font-family: var(--font);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.cell-note {
+  display: block;
+  max-width: 11rem;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .total-cell {

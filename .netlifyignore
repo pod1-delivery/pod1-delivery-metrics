@@ -1,0 +1,7 @@
+node_modules
+.netlify
+.git
+.env
+.env.*
+*.log
+data/_sync_state.json

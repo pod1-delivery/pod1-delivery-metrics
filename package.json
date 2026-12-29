@@ -1,0 +1,20 @@
+{
+  "name": "pod1-delivery-metrics",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes serve . -p 8765",
+    "deploy": "netlify deploy --prod --dir ."
+  },
+  "dependencies": {
+    "@netlify/blobs": "^9.1.2",
+    "@netlify/functions": "^3.1.2",
+    "esbuild": "0.28.1"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.33.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

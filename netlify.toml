@@ -1,6 +1,18 @@
 [build]
   publish = "."
-  command = "echo 'static site — no build'"
+  command = "echo 'static + functions'"
+  functions = "netlify/functions"
+
+[functions]
+  directory = "netlify/functions"
+
+[functions."sync-budget-schedule"]
+  schedule = "30 14,15 * * 1-5"
+
+[[redirects]]
+  from = "/api/budget-used"
+  to = "/.netlify/functions/budget-used"
+  status = 200
 
 [[headers]]
   for = "/*"

@@ -1,5 +1,7 @@
 const STORAGE_KEY = "pod1-estimates-overrides-v1";
 
+const NOTE_FIELDS = new Set(["bugFixingBufferNote", "otherBuffersNote"]);
+
 const els = {
   body: document.getElementById("estimatesBody"),
   editMode: document.getElementById("editMode"),
@@ -22,7 +24,7 @@ let budgetByCode = {};
 /** @type {Record<string, {filterId?: number, issueCount?: number, seconds?: number, md?: number}>} */
 let budgetMeta = {};
 let budgetSyncedAt = null;
-/** @type {Record<string, Partial<{originalEstimate:number|null,bugFixingBuffer:number|null,otherBuffers:number|null,budgetUsed:number|null}>>} */
+/** @type {Record<string, Record<string, number|string|null>>} */
 let overrides = loadOverrides();
 
 function loadOverrides() {
@@ -48,10 +50,28 @@ function num(value) {
   return Number.isFinite(n) ? n : null;
 }
 
+function text(value) {
+  if (value === null || value === undefined) return null;
+  const t = String(value).trim();
+  return t === "" ? null : t;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function formatMd(value) {
   const n = num(value);
   if (n === null) return "—";
-  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, (m) => (m.includes(".") ? m.replace(/0+$/, "").replace(/\.$/, "") : m));
+  return Number.isInteger(n)
+    ? String(n)
+    : n.toFixed(2).replace(/\.?0+$/, (m) =>
+        m.includes(".") ? m.replace(/0+$/, "").replace(/\.$/, "") : m,
+      );
 }
 
 function round2(value) {
@@ -66,6 +86,14 @@ function getRow(disc) {
     o.bugFixingBuffer !== undefined ? o.bugFixingBuffer : disc.bugFixingBuffer;
   const otherBuffers =
     o.otherBuffers !== undefined ? o.otherBuffers : disc.otherBuffers;
+  const bugFixingBufferNote =
+    o.bugFixingBufferNote !== undefined
+      ? o.bugFixingBufferNote
+      : disc.bugFixingBufferNote ?? null;
+  const otherBuffersNote =
+    o.otherBuffersNote !== undefined
+      ? o.otherBuffersNote
+      : disc.otherBuffersNote ?? null;
   const syncedBudget = budgetByCode[disc.code];
   const budgetUsed =
     o.budgetUsed !== undefined
@@ -86,6 +114,8 @@ function getRow(disc) {
     originalEstimate,
     bugFixingBuffer,
     otherBuffers,
+    bugFixingBufferNote: text(bugFixingBufferNote),
+    otherBuffersNote: text(otherBuffersNote),
     budgetUsed,
     total: hasAny ? round2(total) : null,
   };
@@ -112,6 +142,30 @@ function inputHtml(code, field, value, editing) {
     ${editing ? "" : "disabled"}
     placeholder="—"
   />`;
+}
+
+function noteHtml(code, field, value, editing) {
+  const display = value ? escapeHtml(value) : "";
+  if (editing) {
+    return `<input
+      class="note-input"
+      type="text"
+      data-code="${code}"
+      data-field="${field}"
+      value="${display}"
+      placeholder="Add note…"
+      maxlength="120"
+    />`;
+  }
+  if (!value) return "";
+  return `<span class="cell-note" title="${display}">${display}</span>`;
+}
+
+function bufferCellHtml(code, valueField, noteField, value, note, editing) {
+  return `<div class="buffer-cell">
+    ${inputHtml(code, valueField, value, editing)}
+    ${noteHtml(code, noteField, note, editing)}
+  </div>`;
 }
 
 function budgetCellHtml(row, editing) {
@@ -150,8 +204,22 @@ function render() {
         <td>${row.discipline}</td>
         <td class="col-code"><span class="discipline-code">${row.code}</span></td>
         <td class="num">${inputHtml(row.code, "originalEstimate", row.originalEstimate, editing)}</td>
-        <td class="num">${inputHtml(row.code, "bugFixingBuffer", row.bugFixingBuffer, editing)}</td>
-        <td class="num">${inputHtml(row.code, "otherBuffers", row.otherBuffers, editing)}</td>
+        <td class="num">${bufferCellHtml(
+          row.code,
+          "bugFixingBuffer",
+          "bugFixingBufferNote",
+          row.bugFixingBuffer,
+          row.bugFixingBufferNote,
+          editing,
+        )}</td>
+        <td class="num">${bufferCellHtml(
+          row.code,
+          "otherBuffers",
+          "otherBuffersNote",
+          row.otherBuffers,
+          row.otherBuffersNote,
+          editing,
+        )}</td>
         <td class="num total-cell">${formatMd(row.total)}</td>
         <td class="num budget-cell">${budgetCellHtml(row, editing)}</td>
       </tr>`;
@@ -159,9 +227,7 @@ function render() {
     .join("");
 
   const sum = (picker) =>
-    round2(
-      rows.reduce((acc, row) => acc + (num(picker(row)) || 0), 0),
-    );
+    round2(rows.reduce((acc, row) => acc + (num(picker(row)) || 0), 0));
 
   els.sumOriginal.textContent = formatMd(sum((r) => r.originalEstimate));
   els.sumBug.textContent = formatMd(sum((r) => r.bugFixingBuffer));
@@ -174,17 +240,20 @@ function render() {
     0,
   );
   els.budgetSyncMeta.textContent = budgetSyncedAt
-    ? `Budget used synced from Jira · ${budgetSyncedAt} · ${ticketTotal} tickets · MD = Σ Original Estimate / 8h`
-    : "Budget used: waiting for Jira sync";
+    ? `Budget used synced from Jira · ${budgetSyncedAt} · ${ticketTotal} tickets · auto Mon–Fri 16:30 Warsaw · MD = Σ Original Estimate / 8h`
+    : "Budget used: waiting for Jira sync (Mon–Fri 16:30 Warsaw)";
   els.footerSource.textContent = baseData.source
     ? `Source: ${baseData.source}`
     : "";
 }
 
 function setOverride(code, field, raw) {
-  const value = raw === "" ? null : num(raw);
   if (!overrides[code]) overrides[code] = {};
-  overrides[code][field] = value;
+  if (NOTE_FIELDS.has(field)) {
+    overrides[code][field] = text(raw);
+  } else {
+    overrides[code][field] = raw === "" ? null : num(raw);
+  }
   saveOverrides();
   render();
 }
@@ -199,7 +268,9 @@ function exportMergedJson() {
         ...disc,
         originalEstimate: row.originalEstimate,
         bugFixingBuffer: row.bugFixingBuffer,
+        bugFixingBufferNote: row.bugFixingBufferNote,
         otherBuffers: row.otherBuffers,
+        otherBuffersNote: row.otherBuffersNote,
       };
     }),
     budgetUsed: Object.fromEntries(
@@ -253,20 +324,28 @@ document.querySelectorAll(".tab").forEach((tab) => {
   });
 });
 
-async function boot() {
-  const [estimatesRes, budgetRes] = await Promise.all([
-    fetch("./data/estimates.json"),
-    fetch("./data/budget-used.json").catch(() => null),
-  ]);
-  baseData = await estimatesRes.json();
-
-  if (budgetRes && budgetRes.ok) {
-    const budget = await budgetRes.json();
-    budgetByCode = budget.byCode || {};
-    budgetMeta = budget.meta || {};
-    budgetSyncedAt = budget.syncedAt || null;
+async function loadBudget() {
+  const sources = ["/api/budget-used", "./data/budget-used.json"];
+  for (const url of sources) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const budget = await res.json();
+      if (!budget?.byCode) continue;
+      budgetByCode = budget.byCode || {};
+      budgetMeta = budget.meta || {};
+      budgetSyncedAt = budget.syncedAt || null;
+      return;
+    } catch {
+      // try next source
+    }
   }
+}
 
+async function boot() {
+  const estimatesRes = await fetch("./data/estimates.json");
+  baseData = await estimatesRes.json();
+  await loadBudget();
   render();
 }
 
