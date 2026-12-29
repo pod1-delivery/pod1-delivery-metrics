@@ -340,6 +340,30 @@ main {
   white-space: nowrap;
 }
 
+.variance-cell {
+  font-family: var(--mono);
+  font-weight: 700;
+  text-align: right;
+}
+
+.variance-positive {
+  color: #1f7a4c;
+}
+
+.variance-negative {
+  color: #b42318;
+}
+
+.variance-zero {
+  color: var(--muted);
+}
+
+.estimates-table tfoot .variance-positive,
+.estimates-table tfoot .variance-negative,
+.estimates-table tfoot .variance-zero {
+  background: #f3f6fa;
+}
+
 .budget-value {
   font-family: var(--mono);
   font-weight: 600;

@@ -26,6 +26,7 @@ const els = {
   sumOther: document.getElementById("sumOther"),
   sumTotal: document.getElementById("sumTotal"),
   sumBudget: document.getElementById("sumBudget"),
+  sumVariance: document.getElementById("sumVariance"),
 };
 
 /** @type {{ disciplines: any[], updatedAt?: string, source?: string, unit?: string }} */
@@ -260,6 +261,12 @@ function getRow(disc) {
     num(originalEstimate) !== null ||
     num(bugFixingBuffer) !== null ||
     num(otherBuffers) !== null;
+  const totalValue = hasAny ? round2(total) : null;
+  const budgetValue = num(budgetUsed);
+  const variance =
+    totalValue !== null && budgetValue !== null
+      ? round2(budgetValue - totalValue)
+      : null;
   return {
     ...disc,
     originalEstimate,
@@ -268,8 +275,28 @@ function getRow(disc) {
     bugFixingBufferNote: text(bugFixingBufferNote),
     otherBuffersNote: text(otherBuffersNote),
     budgetUsed,
-    total: hasAny ? round2(total) : null,
+    total: totalValue,
+    variance,
   };
+}
+
+function formatVariance(value) {
+  const n = num(value);
+  if (n === null) return { html: "—", className: "variance-cell" };
+  const abs = formatMd(Math.abs(n));
+  if (n > 0) {
+    return {
+      html: `+${abs}`,
+      className: "variance-cell variance-positive",
+    };
+  }
+  if (n < 0) {
+    return {
+      html: `−${abs}`,
+      className: "variance-cell variance-negative",
+    };
+  }
+  return { html: "0", className: "variance-cell variance-zero" };
 }
 
 function filterUrl(disc) {
@@ -373,6 +400,7 @@ function render() {
         )}</td>
         <td class="num total-cell">${formatMd(row.total)}</td>
         <td class="num budget-cell">${budgetCellHtml(row, editing)}</td>
+        <td class="num ${formatVariance(row.variance).className}">${formatVariance(row.variance).html}</td>
       </tr>`;
     })
     .join("");
@@ -385,6 +413,9 @@ function render() {
   els.sumOther.textContent = formatMd(sum((r) => r.otherBuffers));
   els.sumTotal.textContent = formatMd(sum((r) => r.total));
   els.sumBudget.textContent = formatMd(sum((r) => r.budgetUsed));
+  const varianceSum = formatVariance(sum((r) => r.variance));
+  els.sumVariance.textContent = varianceSum.html;
+  els.sumVariance.className = varianceSum.className;
 
   const ticketTotal = Object.values(budgetMeta).reduce(
     (acc, m) => acc + (m.issueCount || 0),
@@ -539,7 +570,7 @@ async function boot() {
 }
 
 boot().catch((err) => {
-  els.body.innerHTML = `<tr><td colspan="8">Failed to load data: ${err.message}</td></tr>`;
+  els.body.innerHTML = `<tr><td colspan="9">Failed to load data: ${err.message}</td></tr>`;
   if (els.timelineBody) {
     els.timelineBody.innerHTML = `<tr><td colspan="10">Failed to load data: ${err.message}</td></tr>`;
   }
