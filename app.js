@@ -265,7 +265,7 @@ function getRow(disc) {
   const budgetValue = num(budgetUsed);
   const variance =
     totalValue !== null && budgetValue !== null
-      ? round2(budgetValue - totalValue)
+      ? round2(totalValue - budgetValue)
       : null;
   return {
     ...disc,
