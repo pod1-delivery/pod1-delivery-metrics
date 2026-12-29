@@ -1,0 +1,275 @@
+const STORAGE_KEY = "pod1-estimates-overrides-v1";
+
+const els = {
+  body: document.getElementById("estimatesBody"),
+  editMode: document.getElementById("editMode"),
+  exportBtn: document.getElementById("exportBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  saveStatus: document.getElementById("saveStatus"),
+  budgetSyncMeta: document.getElementById("budgetSyncMeta"),
+  footerSource: document.getElementById("footerSource"),
+  sumOriginal: document.getElementById("sumOriginal"),
+  sumBug: document.getElementById("sumBug"),
+  sumOther: document.getElementById("sumOther"),
+  sumTotal: document.getElementById("sumTotal"),
+  sumBudget: document.getElementById("sumBudget"),
+};
+
+/** @type {{ disciplines: any[], updatedAt?: string, source?: string, unit?: string }} */
+let baseData = { disciplines: [] };
+/** @type {Record<string, number|null>} */
+let budgetByCode = {};
+/** @type {Record<string, {filterId?: number, issueCount?: number, seconds?: number, md?: number}>} */
+let budgetMeta = {};
+let budgetSyncedAt = null;
+/** @type {Record<string, Partial<{originalEstimate:number|null,bugFixingBuffer:number|null,otherBuffers:number|null,budgetUsed:number|null}>>} */
+let overrides = loadOverrides();
+
+function loadOverrides() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveOverrides() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+  els.saveStatus.textContent = "Saved locally";
+  window.clearTimeout(saveOverrides._t);
+  saveOverrides._t = window.setTimeout(() => {
+    els.saveStatus.textContent = "";
+  }, 1600);
+}
+
+function num(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function formatMd(value) {
+  const n = num(value);
+  if (n === null) return "—";
+  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, (m) => (m.includes(".") ? m.replace(/0+$/, "").replace(/\.$/, "") : m));
+}
+
+function round2(value) {
+  return Math.round(value * 100) / 100;
+}
+
+function getRow(disc) {
+  const o = overrides[disc.code] || {};
+  const originalEstimate =
+    o.originalEstimate !== undefined ? o.originalEstimate : disc.originalEstimate;
+  const bugFixingBuffer =
+    o.bugFixingBuffer !== undefined ? o.bugFixingBuffer : disc.bugFixingBuffer;
+  const otherBuffers =
+    o.otherBuffers !== undefined ? o.otherBuffers : disc.otherBuffers;
+  const syncedBudget = budgetByCode[disc.code];
+  const budgetUsed =
+    o.budgetUsed !== undefined
+      ? o.budgetUsed
+      : syncedBudget !== undefined
+        ? syncedBudget
+        : null;
+  const total =
+    (num(originalEstimate) || 0) +
+    (num(bugFixingBuffer) || 0) +
+    (num(otherBuffers) || 0);
+  const hasAny =
+    num(originalEstimate) !== null ||
+    num(bugFixingBuffer) !== null ||
+    num(otherBuffers) !== null;
+  return {
+    ...disc,
+    originalEstimate,
+    bugFixingBuffer,
+    otherBuffers,
+    budgetUsed,
+    total: hasAny ? round2(total) : null,
+  };
+}
+
+function filterUrl(disc) {
+  if (disc.jiraFilterUrl) return disc.jiraFilterUrl;
+  if (disc.jiraFilterId) {
+    return `https://dgplatform.atlassian.net/issues/?filter=${disc.jiraFilterId}`;
+  }
+  return null;
+}
+
+function inputHtml(code, field, value, editing) {
+  const display = value === null || value === undefined ? "" : value;
+  return `<input
+    class="num-input"
+    type="number"
+    step="0.01"
+    inputmode="decimal"
+    data-code="${code}"
+    data-field="${field}"
+    value="${display}"
+    ${editing ? "" : "disabled"}
+    placeholder="—"
+  />`;
+}
+
+function budgetCellHtml(row, editing) {
+  const url = filterUrl(row);
+  const link = url
+    ? `<a class="budget-link" href="${url}" target="_blank" rel="noopener">Jira</a>`
+    : "";
+  const meta = budgetMeta[row.code] || {};
+  const tickets =
+    meta.issueCount !== undefined
+      ? `<span class="budget-tickets">${meta.issueCount} tickets</span>`
+      : "";
+  const overridden =
+    overrides[row.code]?.budgetUsed !== undefined
+      ? `<span class="budget-override">override</span>`
+      : "";
+
+  if (editing) {
+    return `${inputHtml(row.code, "budgetUsed", row.budgetUsed, true)}${link}${tickets}${overridden}`;
+  }
+
+  return `<span class="budget-value">${formatMd(row.budgetUsed)}</span>${link}${tickets}${overridden}`;
+}
+
+function render() {
+  const editing = els.editMode.checked;
+  document.body.classList.toggle("is-editing", editing);
+  els.exportBtn.hidden = !editing;
+  els.resetBtn.hidden = !editing;
+
+  const rows = baseData.disciplines.map(getRow);
+  els.body.innerHTML = rows
+    .map((row) => {
+      return `<tr>
+        <td class="col-no">${row.no}</td>
+        <td>${row.discipline}</td>
+        <td class="col-code"><span class="discipline-code">${row.code}</span></td>
+        <td class="num">${inputHtml(row.code, "originalEstimate", row.originalEstimate, editing)}</td>
+        <td class="num">${inputHtml(row.code, "bugFixingBuffer", row.bugFixingBuffer, editing)}</td>
+        <td class="num">${inputHtml(row.code, "otherBuffers", row.otherBuffers, editing)}</td>
+        <td class="num total-cell">${formatMd(row.total)}</td>
+        <td class="num budget-cell">${budgetCellHtml(row, editing)}</td>
+      </tr>`;
+    })
+    .join("");
+
+  const sum = (picker) =>
+    round2(
+      rows.reduce((acc, row) => acc + (num(picker(row)) || 0), 0),
+    );
+
+  els.sumOriginal.textContent = formatMd(sum((r) => r.originalEstimate));
+  els.sumBug.textContent = formatMd(sum((r) => r.bugFixingBuffer));
+  els.sumOther.textContent = formatMd(sum((r) => r.otherBuffers));
+  els.sumTotal.textContent = formatMd(sum((r) => r.total));
+  els.sumBudget.textContent = formatMd(sum((r) => r.budgetUsed));
+
+  const ticketTotal = Object.values(budgetMeta).reduce(
+    (acc, m) => acc + (m.issueCount || 0),
+    0,
+  );
+  els.budgetSyncMeta.textContent = budgetSyncedAt
+    ? `Budget used synced from Jira · ${budgetSyncedAt} · ${ticketTotal} tickets · MD = Σ Original Estimate / 8h`
+    : "Budget used: waiting for Jira sync";
+  els.footerSource.textContent = baseData.source
+    ? `Source: ${baseData.source}`
+    : "";
+}
+
+function setOverride(code, field, raw) {
+  const value = raw === "" ? null : num(raw);
+  if (!overrides[code]) overrides[code] = {};
+  overrides[code][field] = value;
+  saveOverrides();
+  render();
+}
+
+function exportMergedJson() {
+  const payload = {
+    ...baseData,
+    updatedAt: new Date().toISOString().slice(0, 10),
+    disciplines: baseData.disciplines.map((disc) => {
+      const row = getRow(disc);
+      return {
+        ...disc,
+        originalEstimate: row.originalEstimate,
+        bugFixingBuffer: row.bugFixingBuffer,
+        otherBuffers: row.otherBuffers,
+      };
+    }),
+    budgetUsed: Object.fromEntries(
+      baseData.disciplines.map((disc) => {
+        const row = getRow(disc);
+        return [disc.code, row.budgetUsed];
+      }),
+    ),
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: "application/json",
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pod1-estimates-export.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+els.body.addEventListener("change", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  const code = target.dataset.code;
+  const field = target.dataset.field;
+  if (!code || !field) return;
+  setOverride(code, field, target.value);
+});
+
+els.editMode.addEventListener("change", render);
+els.exportBtn.addEventListener("click", exportMergedJson);
+els.resetBtn.addEventListener("click", () => {
+  if (!confirm("Clear local edits for this browser?")) return;
+  overrides = {};
+  localStorage.removeItem(STORAGE_KEY);
+  render();
+});
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const name = tab.dataset.tab;
+    document.querySelectorAll(".tab").forEach((t) => {
+      const active = t === tab;
+      t.classList.toggle("is-active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".panel").forEach((panel) => {
+      const active = panel.id === `panel-${name}`;
+      panel.classList.toggle("is-active", active);
+      panel.hidden = !active;
+    });
+  });
+});
+
+async function boot() {
+  const [estimatesRes, budgetRes] = await Promise.all([
+    fetch("./data/estimates.json"),
+    fetch("./data/budget-used.json").catch(() => null),
+  ]);
+  baseData = await estimatesRes.json();
+
+  if (budgetRes && budgetRes.ok) {
+    const budget = await budgetRes.json();
+    budgetByCode = budget.byCode || {};
+    budgetMeta = budget.meta || {};
+    budgetSyncedAt = budget.syncedAt || null;
+  }
+
+  render();
+}
+
+boot().catch((err) => {
+  els.body.innerHTML = `<tr><td colspan="8">Failed to load data: ${err.message}</td></tr>`;
+});

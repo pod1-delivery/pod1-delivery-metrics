@@ -1,0 +1,11 @@
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+.vercel/
+.netlify/
+dist/
+*.log
+.env
+.env.*
+data/_sync_state.json

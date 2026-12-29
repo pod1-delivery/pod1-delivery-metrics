@@ -1,0 +1,163 @@
+{
+  "syncedAt": "2026-12-29T11:50:59+01:00",
+  "unit": "MD",
+  "secondsPerMd": 28800,
+  "byCode": {
+    "FBL": 318.02,
+    "HOC": 105.53,
+    "SQU": 155.96,
+    "BSB": 162.68,
+    "FEN": 104.81,
+    "LAC": 144.26,
+    "VVO": 111.29,
+    "JUD": 86.69,
+    "VBV": 61.43,
+    "TKW": 42.5,
+    "FFB": 91.47,
+    "BKB": 61.47,
+    "BDM": 33.56,
+    "TTE": 35.5,
+    "WPO": 22.05,
+    "BOX": 12.96,
+    "RU7": 0.88,
+    "WRS": 0.0,
+    "HBL": 0.0,
+    "BK3": 0.0,
+    "GBL": 0.0,
+    "BOC": 0.0
+  },
+  "meta": {
+    "FBL": {
+      "filterId": 30015,
+      "issueCount": 872,
+      "seconds": 9159120,
+      "md": 318.02
+    },
+    "HOC": {
+      "filterId": 30016,
+      "issueCount": 588,
+      "seconds": 3039360,
+      "md": 105.53
+    },
+    "SQU": {
+      "filterId": 30017,
+      "issueCount": 320,
+      "seconds": 4491780,
+      "md": 155.96
+    },
+    "BSB": {
+      "filterId": 29472,
+      "issueCount": 570,
+      "seconds": 4685040,
+      "md": 162.68
+    },
+    "FEN": {
+      "filterId": 29474,
+      "issueCount": 384,
+      "seconds": 3018600,
+      "md": 104.81
+    },
+    "LAC": {
+      "filterId": 29523,
+      "issueCount": 428,
+      "seconds": 4154760,
+      "md": 144.26
+    },
+    "VVO": {
+      "filterId": 30018,
+      "issueCount": 385,
+      "seconds": 3205020,
+      "md": 111.29
+    },
+    "JUD": {
+      "filterId": 30019,
+      "issueCount": 282,
+      "seconds": 2496600,
+      "md": 86.69
+    },
+    "VBV": {
+      "filterId": 30020,
+      "issueCount": 242,
+      "seconds": 1769100,
+      "md": 61.43
+    },
+    "TKW": {
+      "filterId": 30021,
+      "issueCount": 193,
+      "seconds": 1224000,
+      "md": 42.5
+    },
+    "FFB": {
+      "filterId": 29481,
+      "issueCount": 399,
+      "seconds": 2634240,
+      "md": 91.47
+    },
+    "BKB": {
+      "filterId": 29473,
+      "issueCount": 236,
+      "seconds": 1770300,
+      "md": 61.47
+    },
+    "BDM": {
+      "filterId": 29482,
+      "issueCount": 153,
+      "seconds": 966600,
+      "md": 33.56
+    },
+    "TTE": {
+      "filterId": 30022,
+      "issueCount": 192,
+      "seconds": 1022520,
+      "md": 35.5
+    },
+    "WPO": {
+      "filterId": 30023,
+      "issueCount": 97,
+      "seconds": 635040,
+      "md": 22.05
+    },
+    "BOX": {
+      "filterId": 30024,
+      "issueCount": 65,
+      "seconds": 373320,
+      "md": 12.96
+    },
+    "RU7": {
+      "filterId": 30025,
+      "issueCount": 71,
+      "seconds": 25320,
+      "md": 0.88
+    },
+    "WRS": {
+      "filterId": 30026,
+      "issueCount": 0,
+      "seconds": 0,
+      "md": 0.0
+    },
+    "HBL": {
+      "filterId": 30027,
+      "issueCount": 0,
+      "seconds": 0,
+      "md": 0.0
+    },
+    "BK3": {
+      "filterId": 30028,
+      "issueCount": 0,
+      "seconds": 0,
+      "md": 0.0
+    },
+    "GBL": {
+      "filterId": 30029,
+      "issueCount": 0,
+      "seconds": 0,
+      "md": 0.0
+    },
+    "BOC": {
+      "filterId": 30030,
+      "issueCount": 0,
+      "seconds": 0,
+      "md": 0.0
+    }
+  }
+}

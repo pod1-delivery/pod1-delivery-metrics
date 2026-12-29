@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POD1 Release Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="topbar__mark">POD1</span>
+        <div>
+          <h1>Release Dashboard</h1>
+          <p class="topbar__sub">Delivery estimates &amp; budget tracking</p>
+        </div>
+      </div>
+      <div class="topbar__actions">
+        <label class="edit-toggle">
+          <input type="checkbox" id="editMode" />
+          <span>Edit mode</span>
+        </label>
+        <button type="button" id="exportBtn" class="btn btn--ghost" hidden>
+          Export JSON
+        </button>
+        <button type="button" id="resetBtn" class="btn btn--ghost" hidden>
+          Reset local edits
+        </button>
+        <span id="saveStatus" class="save-status" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Dashboard tabs">
+      <button
+        class="tab is-active"
+        role="tab"
+        aria-selected="true"
+        data-tab="estimates"
+        id="tab-estimates"
+      >
+        Estimates
+      </button>
+      <button
+        class="tab"
+        role="tab"
+        aria-selected="false"
+        data-tab="timeline"
+        id="tab-timeline"
+      >
+        Timeline
+      </button>
+    </nav>
+
+    <main>
+      <section
+        id="panel-estimates"
+        class="panel is-active"
+        role="tabpanel"
+        aria-labelledby="tab-estimates"
+      >
+        <div class="panel__meta">
+          <p>
+            Values in <strong>MD</strong>. Buffer fields are editable in Edit
+            mode. <strong>TOTAL</strong> = Original + Bug fixing buffer + Other
+            buffers. <strong>Budget used</strong> = sum of Jira Original
+            Estimate across all tickets in the discipline filter (1 MD = 8h).
+          </p>
+          <p class="panel__sync" id="budgetSyncMeta"></p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="estimates-table" id="estimatesTable">
+            <thead>
+              <tr>
+                <th rowspan="2" class="col-no">No.</th>
+                <th rowspan="2" class="col-disc">Discipline</th>
+                <th rowspan="2" class="col-code">Discipline code</th>
+                <th colspan="4" class="col-delivery">Delivery Estimate</th>
+                <th rowspan="2" class="col-budget">Budget used (MD)</th>
+              </tr>
+              <tr>
+                <th>Original estimate</th>
+                <th>Bug fixing buffer</th>
+                <th>Other buffers</th>
+                <th class="col-total">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="estimatesBody"></tbody>
+            <tfoot>
+              <tr id="totalsRow">
+                <td colspan="3">Sum</td>
+                <td id="sumOriginal"></td>
+                <td id="sumBug"></td>
+                <td id="sumOther"></td>
+                <td id="sumTotal"></td>
+                <td id="sumBudget"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section
+        id="panel-timeline"
+        class="panel"
+        role="tabpanel"
+        aria-labelledby="tab-timeline"
+        hidden
+      >
+        <div class="empty-state">
+          <h2>Timeline</h2>
+          <p>
+            Placeholder for the next tab. Structure is ready — content comes in
+            a follow-up.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>POD1 · internal team board</span>
+      <span id="footerSource"></span>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
