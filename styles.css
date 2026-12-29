@@ -436,6 +436,27 @@ main {
   background: #fafcfe;
 }
 
+.timeline-table tbody tr.is-early-release td {
+  background: #e8eaee;
+  color: #5c6570;
+}
+
+.timeline-table tbody tr.is-early-release:hover td {
+  background: #dde0e5;
+}
+
+.timeline-table tbody tr.is-early-release td.is-jan-2027,
+.timeline-table tbody tr.is-early-release:hover td.is-jan-2027 {
+  background: #e8eaee;
+  color: #5c6570;
+}
+
+.timeline-table tbody tr.is-early-release .discipline-code,
+.timeline-table tbody tr.is-early-release .release-badge {
+  background: #d5dae0;
+  color: #4a5562;
+}
+
 .date-input {
   min-width: 8.6rem;
   padding: 0.3rem 0.4rem;

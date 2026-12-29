@@ -208,8 +208,10 @@ function renderTimeline() {
     });
 
   els.timelineBody.innerHTML = rows
-    .map(
-      (row, index) => `<tr>
+    .map((row, index) => {
+      const earlyRelease = ["R1", "R2", "R3"].includes(row.release);
+      const rowClass = earlyRelease ? ' class="is-early-release"' : "";
+      return `<tr${rowClass}>
         <td class="col-no">${index + 1}</td>
         <td class="col-code"><span class="discipline-code">${escapeHtml(row.code)}</span></td>
         <td>${escapeHtml(row.sport)}</td>
@@ -220,8 +222,8 @@ function renderTimeline() {
         ${timelineDateCell(row.code, "itlDelivery", row.itlDelivery, editing)}
         ${timelineDateCell(row.code, "uvtWmrStart", row.uvtWmrStart, editing)}
         ${timelineDateCell(row.code, "uvtCisStart", row.uvtCisStart, editing)}
-      </tr>`,
-    )
+      </tr>`;
+    })
     .join("");
 }
 
