@@ -436,23 +436,16 @@ main {
   background: #fafcfe;
 }
 
-.timeline-table tbody tr.is-early-release td {
+.timeline-table td.col-release.is-early-release {
   background: #e8eaee;
   color: #5c6570;
 }
 
-.timeline-table tbody tr.is-early-release:hover td {
+.timeline-table tbody tr:hover td.col-release.is-early-release {
   background: #dde0e5;
 }
 
-.timeline-table tbody tr.is-early-release td.is-jan-2027,
-.timeline-table tbody tr.is-early-release:hover td.is-jan-2027 {
-  background: #e8eaee;
-  color: #5c6570;
-}
-
-.timeline-table tbody tr.is-early-release .discipline-code,
-.timeline-table tbody tr.is-early-release .release-badge {
+.timeline-table td.col-release.is-early-release .release-badge {
   background: #d5dae0;
   color: #4a5562;
 }

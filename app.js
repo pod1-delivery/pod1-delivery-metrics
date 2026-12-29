@@ -210,12 +210,14 @@ function renderTimeline() {
   els.timelineBody.innerHTML = rows
     .map((row, index) => {
       const earlyRelease = ["R1", "R2", "R3"].includes(row.release);
-      const rowClass = earlyRelease ? ' class="is-early-release"' : "";
-      return `<tr${rowClass}>
+      const releaseClass = earlyRelease
+        ? "col-release is-early-release"
+        : "col-release";
+      return `<tr>
         <td class="col-no">${index + 1}</td>
         <td class="col-code"><span class="discipline-code">${escapeHtml(row.code)}</span></td>
         <td>${escapeHtml(row.sport)}</td>
-        <td class="col-release">${timelineTextInput(row.code, "release", row.release, editing)}</td>
+        <td class="${releaseClass}">${timelineTextInput(row.code, "release", row.release, editing)}</td>
         ${timelineDateCell(row.code, "pt1Deployment", row.pt1Deployment, editing)}
         ${timelineDateCell(row.code, "pt1Start", row.pt1Start, editing)}
         ${timelineDateCell(row.code, "preItlDelivery", row.preItlDelivery, editing)}

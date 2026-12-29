@@ -71,13 +71,6 @@
         aria-labelledby="tab-estimates"
       >
         <div class="panel__meta">
-          <p>
-            Values in <strong>MD</strong>. Buffer fields and their notes are
-            editable in Edit mode. <strong>TOTAL</strong> = Original + Bug
-            fixing buffer + Other buffers. <strong>Budget used</strong> = sum
-            of Jira Original Estimate across all tickets in the discipline
-            filter (1 MD = 8h).
-          </p>
           <p class="panel__sync" id="budgetSyncMeta"></p>
         </div>
 
@@ -92,9 +85,9 @@
                 <th rowspan="2" class="col-budget">Budget used (MD)</th>
               </tr>
               <tr>
-                <th>Original estimate</th>
-                <th>Bug fixing buffer</th>
-                <th>Other buffers</th>
+                <th>Original estimate (MD)</th>
+                <th>Bug fixing buffer (MD)</th>
+                <th>Other buffers (MD)</th>
                 <th class="col-total">TOTAL</th>
               </tr>
             </thead>
@@ -120,15 +113,6 @@
         aria-labelledby="tab-timeline"
         hidden
       >
-        <div class="panel__meta">
-          <p>
-            Rows ordered by <strong>PT1 Start</strong> (oldest first).
-            <strong>PT1 Start</strong>, <strong>UVT WMR Start</strong>, and
-            <strong>UVT CIS Start</strong> are filled from Excel; other date
-            columns are empty for later. Dates are editable in Edit mode.
-          </p>
-        </div>
-
         <div class="table-wrap">
           <table class="timeline-table" id="timelineTable">
             <thead>
