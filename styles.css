@@ -57,16 +57,15 @@ body {
   align-items: center;
 }
 
-.topbar__mark {
-  display: inline-grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.topbar__mascot {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+  border-radius: 12px;
+  flex-shrink: 0;
+  background: #0b3d7a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  image-rendering: auto;
 }
 
 .topbar h1 {
@@ -373,6 +372,109 @@ main {
 
 .muted {
   color: var(--muted);
+}
+
+.timeline-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1240px;
+  font-size: 0.88rem;
+}
+
+.col-release {
+  text-align: center;
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.release-badge {
+  display: inline-block;
+  min-width: 2rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.text-input {
+  width: 3.6rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--edit);
+  font: inherit;
+  font-family: var(--mono);
+  text-align: center;
+}
+
+.timeline-table th,
+.timeline-table td {
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  padding: 0.5rem 0.55rem;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.timeline-table th:last-child,
+.timeline-table td:last-child {
+  border-right: 0;
+}
+
+.timeline-table thead th {
+  background: #f5f8fc;
+  color: #314255;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.timeline-table tbody tr:hover {
+  background: #fafcfe;
+}
+
+.date-input {
+  min-width: 8.6rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--edit);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.date-value {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+.timeline-table td.is-past {
+  background: #e8eaee;
+  color: #5c6570;
+}
+
+.timeline-table tbody tr:hover td.is-past {
+  background: #dde0e5;
+}
+
+.timeline-table td.is-jan-2027 {
+  background: #ffe4ef;
+  color: inherit;
+}
+
+.timeline-table tbody tr:hover td.is-jan-2027 {
+  background: #ffd6e6;
+}
+
+/* January highlight wins over past grey when both apply */
+.timeline-table td.is-past.is-jan-2027,
+.timeline-table tbody tr:hover td.is-past.is-jan-2027 {
+  background: #ffe4ef;
+  color: inherit;
 }
 
 .empty-state {

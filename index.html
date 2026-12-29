@@ -15,7 +15,13 @@
   <body>
     <header class="topbar">
       <div class="topbar__brand">
-        <span class="topbar__mark">POD1</span>
+        <img
+          class="topbar__mascot"
+          src="./assets/pod1-ant.png?v=2"
+          alt="Pod 1 ant mascot"
+          width="128"
+          height="128"
+        />
         <div>
           <h1>Pod 1 Delivery Metrics</h1>
           <p class="topbar__sub">Estimates &amp; budget tracking</p>
@@ -114,12 +120,33 @@
         aria-labelledby="tab-timeline"
         hidden
       >
-        <div class="empty-state">
-          <h2>Timeline</h2>
+        <div class="panel__meta">
           <p>
-            Placeholder for the next tab. Structure is ready — content comes in
-            a follow-up.
+            Rows ordered by <strong>PT1 Start</strong> (oldest first).
+            <strong>PT1 Start</strong>, <strong>UVT WMR Start</strong>, and
+            <strong>UVT CIS Start</strong> are filled from Excel; other date
+            columns are empty for later. Dates are editable in Edit mode.
           </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="timeline-table" id="timelineTable">
+            <thead>
+              <tr>
+                <th class="col-no">No.</th>
+                <th>Code</th>
+                <th>Sport</th>
+                <th>Release</th>
+                <th>PT1 deployment</th>
+                <th>PT1 Start</th>
+                <th>pre-ITL Delivery</th>
+                <th>ITL Delivery</th>
+                <th>UVT WMR Start</th>
+                <th>UVT CIS Start</th>
+              </tr>
+            </thead>
+            <tbody id="timelineBody"></tbody>
+          </table>
         </div>
       </section>
     </main>

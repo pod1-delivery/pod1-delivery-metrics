@@ -1,49 +1,53 @@
-# Pod1 delivery metrics
+# Pod 1 Delivery Metrics
 
-Simple team board for Pod1 delivery estimates. Static site — open in any browser.
+Team board for Pod 1 estimates and timeline. Static site — share via **GitHub Pages**.
+
+Live (after Pages is enabled): `https://<org-or-user>.github.io/pod1-release-dashboard/`
 
 ## Tabs
 
-1. **Estimates** (ready) — disciplines, delivery estimate breakdown, budget used
-2. **Timeline** (placeholder)
+1. **Estimates** — disciplines, delivery estimate breakdown, budget used (MD)
+2. **Timeline** — PT1 / ITL / UVT dates by discipline
 
 ## Local preview
 
 ```bash
-python3 -m http.server 8765
+npm run dev
+# or: python3 -m http.server 8765
 ```
 
 Open http://localhost:8765
 
-## Editing Estimates
+## Editing
 
 1. Turn on **Edit mode**
-2. Fill **Bug fixing buffer**, **Other buffers**, and optionally **Budget used** / **Original estimate**
+2. Edit buffers, notes, Timeline dates, Release
 3. Edits save in this browser (`localStorage`)
-4. Use **Export JSON** to download a snapshot you can commit into `data/` so the whole team sees the same numbers
-
-`TOTAL` = Original estimate + Bug fixing buffer + Other buffers.
+4. Use **Export JSON** and commit into `data/` so the whole team sees the same numbers
 
 ## Budget used
 
 Budget used = sum of Jira **Original Estimate** per discipline filter, in MD (`seconds / 28800`, 1 MD = 8h).
 
-- Live values: `/api/budget-used` (Netlify Blobs), refreshed **Mon–Fri at 16:30 Europe/Warsaw**
-- Fallback snapshot: `data/budget-used.json`
+- Snapshot: `data/budget-used.json`
+- Auto-refresh: GitHub Action **Sync Budget used (Jira)** — Mon–Fri ~16:30 Europe/Warsaw
 
-### Enable scheduled Jira sync
+### Secrets (repo → Settings → Secrets and variables → Actions)
 
-In [Netlify env vars](https://app.netlify.com/projects/pod1-delivery-metrics/configuration/env) set:
-
-| Variable | Value |
+| Secret | Value |
 |---|---|
-| `JIRA_EMAIL` | your Atlassian email |
-| `JIRA_API_TOKEN` | [create token](https://id.atlassian.com/manage-profile/security/api-tokens) |
+| `JIRA_EMAIL` | Atlassian email |
+| `JIRA_API_TOKEN` | [API token](https://id.atlassian.com/manage-profile/security/api-tokens) |
 | `JIRA_HOST` | `dgplatform.atlassian.net` (optional) |
-| `SYNC_SECRET` | any long random string |
 
-Then redeploy. Manual run: Netlify → Functions → `sync-budget-schedule` → **Run now** (only keeps the run if Warsaw time is ~16:30), or `POST /.netlify/functions/sync-budget-bg` with `Authorization: Bearer $SYNC_SECRET`.
+Manual run: Actions → Sync Budget used (Jira) → Run workflow.
+
+## Hosting notes
+
+- **GitHub Pages** hosts the static site (no Netlify credits).
+- Netlify files under `netlify/` are optional legacy; Pages does not use them.
+- Jira sync commits an updated `data/budget-used.json` and Pages redeploys on push to `main`.
 
 ## Data source
 
-Seeded from `Pod 1 space.xlsx` → sheet **Estimates**.
+Seeded from `Pod 1 space.xlsx` (Estimates + Timeline) and SCD release calendar.

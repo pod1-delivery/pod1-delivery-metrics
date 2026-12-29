@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "npx --yes serve . -p 8765",
-    "deploy": "netlify deploy --prod --dir ."
+    "sync:budget": "node ./scripts/sync-budget.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^9.1.2",

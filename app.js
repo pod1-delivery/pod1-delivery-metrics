@@ -1,9 +1,20 @@
 const STORAGE_KEY = "pod1-estimates-overrides-v1";
+const TIMELINE_STORAGE_KEY = "pod1-timeline-overrides-v2";
 
 const NOTE_FIELDS = new Set(["bugFixingBufferNote", "otherBuffersNote"]);
+const TIMELINE_DATE_FIELDS = new Set([
+  "pt1Deployment",
+  "pt1Start",
+  "preItlDelivery",
+  "itlDelivery",
+  "uvtWmrStart",
+  "uvtCisStart",
+]);
+const TIMELINE_TEXT_FIELDS = new Set(["release"]);
 
 const els = {
   body: document.getElementById("estimatesBody"),
+  timelineBody: document.getElementById("timelineBody"),
   editMode: document.getElementById("editMode"),
   exportBtn: document.getElementById("exportBtn"),
   resetBtn: document.getElementById("resetBtn"),
@@ -19,6 +30,8 @@ const els = {
 
 /** @type {{ disciplines: any[], updatedAt?: string, source?: string, unit?: string }} */
 let baseData = { disciplines: [] };
+/** @type {{ rows: any[], updatedAt?: string, source?: string }} */
+let timelineData = { rows: [] };
 /** @type {Record<string, number|null>} */
 let budgetByCode = {};
 /** @type {Record<string, {filterId?: number, issueCount?: number, seconds?: number, md?: number}>} */
@@ -26,6 +39,8 @@ let budgetMeta = {};
 let budgetSyncedAt = null;
 /** @type {Record<string, Record<string, number|string|null>>} */
 let overrides = loadOverrides();
+/** @type {Record<string, Record<string, string|number|null>>} */
+let timelineOverrides = loadTimelineOverrides();
 
 function loadOverrides() {
   try {
@@ -35,13 +50,30 @@ function loadOverrides() {
   }
 }
 
-function saveOverrides() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+function loadTimelineOverrides() {
+  try {
+    return JSON.parse(localStorage.getItem(TIMELINE_STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function flashSaved() {
   els.saveStatus.textContent = "Saved locally";
-  window.clearTimeout(saveOverrides._t);
-  saveOverrides._t = window.setTimeout(() => {
+  window.clearTimeout(flashSaved._t);
+  flashSaved._t = window.setTimeout(() => {
     els.saveStatus.textContent = "";
   }, 1600);
+}
+
+function saveOverrides() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+  flashSaved();
+}
+
+function saveTimelineOverrides() {
+  localStorage.setItem(TIMELINE_STORAGE_KEY, JSON.stringify(timelineOverrides));
+  flashSaved();
 }
 
 function num(value) {
@@ -74,8 +106,123 @@ function formatMd(value) {
       );
 }
 
+/** Excel-style date: Mon 15-Jun-2026 */
+function formatExcelDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const weekday = d.toLocaleDateString("en-GB", { weekday: "short" });
+  const day = String(d.getDate());
+  const month = d.toLocaleDateString("en-GB", { month: "short" });
+  const year = d.getFullYear();
+  return `${day}-${month}-${year}, ${weekday}`;
+}
+
 function round2(value) {
   return Math.round(value * 100) / 100;
+}
+
+function getTimelineRow(row) {
+  const o = timelineOverrides[row.code] || {};
+  const fields = [
+    "release",
+    "pt1Deployment",
+    "pt1Start",
+    "preItlDelivery",
+    "itlDelivery",
+    "uvtWmrStart",
+    "uvtCisStart",
+  ];
+  const merged = { ...row };
+  for (const field of fields) {
+    merged[field] = o[field] !== undefined ? o[field] : row[field];
+  }
+  return merged;
+}
+
+function timelineTextInput(code, field, value, editing) {
+  const display = value ? escapeHtml(value) : "";
+  if (editing) {
+    return `<input
+      class="text-input"
+      type="text"
+      data-timeline-code="${code}"
+      data-field="${field}"
+      value="${display}"
+      placeholder="—"
+      maxlength="12"
+    />`;
+  }
+  return value
+    ? `<span class="release-badge">${display}</span>`
+    : `<span class="date-value">—</span>`;
+}
+
+function isPastDate(iso) {
+  if (!iso) return false;
+  const today = new Date();
+  const todayIso = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+  return iso < todayIso;
+}
+
+function isJanuary2027(iso) {
+  return Boolean(iso && iso.startsWith("2027-01"));
+}
+
+function timelineDateInput(code, field, value, editing) {
+  const display = value || "";
+  if (editing) {
+    return `<input
+      class="date-input"
+      type="date"
+      data-timeline-code="${code}"
+      data-field="${field}"
+      value="${escapeHtml(display)}"
+    />`;
+  }
+  return `<span class="date-value">${formatExcelDate(value)}</span>`;
+}
+
+function timelineDateCell(code, field, value, editing) {
+  const classes = [];
+  if (isPastDate(value)) classes.push("is-past");
+  if (isJanuary2027(value)) classes.push("is-jan-2027");
+  const classAttr = classes.length ? ` class="${classes.join(" ")}"` : "";
+  return `<td${classAttr}>${timelineDateInput(code, field, value, editing)}</td>`;
+}
+
+function renderTimeline() {
+  if (!els.timelineBody) return;
+  const editing = els.editMode.checked;
+  const rows = [...timelineData.rows]
+    .map(getTimelineRow)
+    .sort((a, b) => {
+      const da = a.pt1Start || "9999-99-99";
+      const db = b.pt1Start || "9999-99-99";
+      if (da !== db) return da.localeCompare(db);
+      return a.code.localeCompare(b.code);
+    });
+
+  els.timelineBody.innerHTML = rows
+    .map(
+      (row, index) => `<tr>
+        <td class="col-no">${index + 1}</td>
+        <td class="col-code"><span class="discipline-code">${escapeHtml(row.code)}</span></td>
+        <td>${escapeHtml(row.sport)}</td>
+        <td class="col-release">${timelineTextInput(row.code, "release", row.release, editing)}</td>
+        ${timelineDateCell(row.code, "pt1Deployment", row.pt1Deployment, editing)}
+        ${timelineDateCell(row.code, "pt1Start", row.pt1Start, editing)}
+        ${timelineDateCell(row.code, "preItlDelivery", row.preItlDelivery, editing)}
+        ${timelineDateCell(row.code, "itlDelivery", row.itlDelivery, editing)}
+        ${timelineDateCell(row.code, "uvtWmrStart", row.uvtWmrStart, editing)}
+        ${timelineDateCell(row.code, "uvtCisStart", row.uvtCisStart, editing)}
+      </tr>`,
+    )
+    .join("");
 }
 
 function getRow(disc) {
@@ -245,6 +392,21 @@ function render() {
   els.footerSource.textContent = baseData.source
     ? `Source: ${baseData.source}`
     : "";
+
+  renderTimeline();
+}
+
+function setTimelineOverride(code, field, raw) {
+  if (!timelineOverrides[code]) timelineOverrides[code] = {};
+  if (TIMELINE_DATE_FIELDS.has(field)) {
+    timelineOverrides[code][field] = raw === "" ? null : raw;
+  } else if (TIMELINE_TEXT_FIELDS.has(field)) {
+    timelineOverrides[code][field] = text(raw);
+  } else {
+    timelineOverrides[code][field] = text(raw);
+  }
+  saveTimelineOverrides();
+  renderTimeline();
 }
 
 function setOverride(code, field, raw) {
@@ -260,32 +422,39 @@ function setOverride(code, field, raw) {
 
 function exportMergedJson() {
   const payload = {
-    ...baseData,
-    updatedAt: new Date().toISOString().slice(0, 10),
-    disciplines: baseData.disciplines.map((disc) => {
-      const row = getRow(disc);
-      return {
-        ...disc,
-        originalEstimate: row.originalEstimate,
-        bugFixingBuffer: row.bugFixingBuffer,
-        bugFixingBufferNote: row.bugFixingBufferNote,
-        otherBuffers: row.otherBuffers,
-        otherBuffersNote: row.otherBuffersNote,
-      };
-    }),
-    budgetUsed: Object.fromEntries(
-      baseData.disciplines.map((disc) => {
+    estimates: {
+      ...baseData,
+      updatedAt: new Date().toISOString().slice(0, 10),
+      disciplines: baseData.disciplines.map((disc) => {
         const row = getRow(disc);
-        return [disc.code, row.budgetUsed];
+        return {
+          ...disc,
+          originalEstimate: row.originalEstimate,
+          bugFixingBuffer: row.bugFixingBuffer,
+          bugFixingBufferNote: row.bugFixingBufferNote,
+          otherBuffers: row.otherBuffers,
+          otherBuffersNote: row.otherBuffersNote,
+        };
       }),
-    ),
+      budgetUsed: Object.fromEntries(
+        baseData.disciplines.map((disc) => {
+          const row = getRow(disc);
+          return [disc.code, row.budgetUsed];
+        }),
+      ),
+    },
+    timeline: {
+      ...timelineData,
+      updatedAt: new Date().toISOString().slice(0, 10),
+      rows: timelineData.rows.map(getTimelineRow),
+    },
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: "application/json",
   });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "pod1-estimates-export.json";
+  a.download = "pod1-delivery-metrics-export.json";
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -299,12 +468,23 @@ els.body.addEventListener("change", (event) => {
   setOverride(code, field, target.value);
 });
 
+els.timelineBody?.addEventListener("change", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  const code = target.dataset.timelineCode;
+  const field = target.dataset.field;
+  if (!code || !field) return;
+  setTimelineOverride(code, field, target.value);
+});
+
 els.editMode.addEventListener("change", render);
 els.exportBtn.addEventListener("click", exportMergedJson);
 els.resetBtn.addEventListener("click", () => {
   if (!confirm("Clear local edits for this browser?")) return;
   overrides = {};
+  timelineOverrides = {};
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(TIMELINE_STORAGE_KEY);
   render();
 });
 
@@ -325,6 +505,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
 });
 
 async function loadBudget() {
+  // GitHub Pages: static snapshot. Optional Netlify API kept as first try if present.
   const sources = ["/api/budget-used", "./data/budget-used.json"];
   for (const url of sources) {
     try {
@@ -343,12 +524,19 @@ async function loadBudget() {
 }
 
 async function boot() {
-  const estimatesRes = await fetch("./data/estimates.json");
+  const [estimatesRes, timelineRes] = await Promise.all([
+    fetch("./data/estimates.json"),
+    fetch("./data/timeline.json"),
+  ]);
   baseData = await estimatesRes.json();
+  timelineData = await timelineRes.json();
   await loadBudget();
   render();
 }
 
 boot().catch((err) => {
   els.body.innerHTML = `<tr><td colspan="8">Failed to load data: ${err.message}</td></tr>`;
+  if (els.timelineBody) {
+    els.timelineBody.innerHTML = `<tr><td colspan="10">Failed to load data: ${err.message}</td></tr>`;
+  }
 });
