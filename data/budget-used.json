@@ -1,7 +1,8 @@
 {
-  "syncedAt": "2026-12-29T11:50:59+01:00",
+  "syncedAt": "2026-12-29T15:11:35.453Z",
   "unit": "MD",
   "secondsPerMd": 28800,
+  "schedule": "Mon–Fri 16:30 Europe/Warsaw",
   "byCode": {
     "FBL": 318.02,
     "HOC": 105.53,
@@ -20,16 +21,16 @@
     "WPO": 22.05,
     "BOX": 12.96,
     "RU7": 0.88,
-    "WRS": 0.0,
-    "HBL": 0.0,
-    "BK3": 0.0,
-    "GBL": 0.0,
-    "BOC": 0.0
+    "WRS": 0,
+    "HBL": 0,
+    "BK3": 0,
+    "GBL": 0,
+    "BOC": 0
   },
   "meta": {
     "FBL": {
       "filterId": 30015,
-      "issueCount": 872,
+      "issueCount": 879,
       "seconds": 9159120,
       "md": 318.02
     },
@@ -47,7 +48,7 @@
     },
     "BSB": {
       "filterId": 29472,
-      "issueCount": 570,
+      "issueCount": 569,
       "seconds": 4685040,
       "md": 162.68
     },
@@ -133,31 +134,31 @@
       "filterId": 30026,
       "issueCount": 0,
       "seconds": 0,
-      "md": 0.0
+      "md": 0
     },
     "HBL": {
       "filterId": 30027,
       "issueCount": 0,
       "seconds": 0,
-      "md": 0.0
+      "md": 0
     },
     "BK3": {
       "filterId": 30028,
       "issueCount": 0,
       "seconds": 0,
-      "md": 0.0
+      "md": 0
     },
     "GBL": {
       "filterId": 30029,
       "issueCount": 0,
       "seconds": 0,
-      "md": 0.0
+      "md": 0
     },
     "BOC": {
       "filterId": 30030,
       "issueCount": 0,
       "seconds": 0,
-      "md": 0.0
+      "md": 0
     }
   }
 }
