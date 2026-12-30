@@ -249,6 +249,43 @@ main {
   text-align: center;
 }
 
+.col-dev {
+  min-width: 9.5rem;
+  max-width: 12rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.dev-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.dev-name {
+  display: block;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.dev-input {
+  width: 100%;
+  min-width: 8rem;
+  padding: 0.28rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--edit);
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.dev-input:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
 .col-code,
 .num,
 .col-total {

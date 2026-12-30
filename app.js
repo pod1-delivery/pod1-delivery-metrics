@@ -11,6 +11,7 @@ const TIMELINE_DATE_FIELDS = new Set([
   "uvtCisStart",
 ]);
 const TIMELINE_TEXT_FIELDS = new Set(["release"]);
+const DEV_RESPONSIBLE_MAX = 3;
 
 const els = {
   body: document.getElementById("estimatesBody"),
@@ -123,6 +124,21 @@ function round2(value) {
   return Math.round(value * 100) / 100;
 }
 
+function normalizeDevResponsible(value) {
+  if (Array.isArray(value)) {
+    return value
+      .map((name) => String(name ?? "").trim())
+      .filter(Boolean)
+      .slice(0, DEV_RESPONSIBLE_MAX);
+  }
+  if (value === null || value === undefined || value === "") return [];
+  return String(value)
+    .split(/[,;\n]+/)
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .slice(0, DEV_RESPONSIBLE_MAX);
+}
+
 function getTimelineRow(row) {
   const o = timelineOverrides[row.code] || {};
   const fields = [
@@ -138,7 +154,38 @@ function getTimelineRow(row) {
   for (const field of fields) {
     merged[field] = o[field] !== undefined ? o[field] : row[field];
   }
+  merged.devResponsible = normalizeDevResponsible(
+    o.devResponsible !== undefined ? o.devResponsible : row.devResponsible,
+  );
   return merged;
+}
+
+function timelineDevResponsibleCell(code, names, editing) {
+  const list = normalizeDevResponsible(names);
+  if (editing) {
+    const inputs = Array.from({ length: DEV_RESPONSIBLE_MAX }, (_, index) => {
+      const value = escapeHtml(list[index] || "");
+      return `<input
+        class="dev-input"
+        type="text"
+        data-timeline-code="${code}"
+        data-field="devResponsible"
+        data-index="${index}"
+        value="${value}"
+        placeholder="Name ${index + 1}"
+        maxlength="40"
+        autocomplete="off"
+      />`;
+    }).join("");
+    return `<td class="col-dev"><div class="dev-cell">${inputs}</div></td>`;
+  }
+  if (list.length === 0) {
+    return `<td class="col-dev"><span class="date-value">—</span></td>`;
+  }
+  const html = list
+    .map((name) => `<span class="dev-name">${escapeHtml(name)}</span>`)
+    .join("");
+  return `<td class="col-dev"><div class="dev-cell">${html}</div></td>`;
 }
 
 function timelineTextInput(code, field, value, editing) {
@@ -216,6 +263,7 @@ function renderTimeline() {
         : "col-release";
       return `<tr>
         <td class="col-no">${index + 1}</td>
+        ${timelineDevResponsibleCell(row.code, row.devResponsible, editing)}
         <td class="col-code"><span class="discipline-code">${escapeHtml(row.code)}</span></td>
         <td>${escapeHtml(row.sport)}</td>
         <td class="${releaseClass}">${timelineTextInput(row.code, "release", row.release, editing)}</td>
@@ -447,9 +495,23 @@ function render() {
   renderTimeline();
 }
 
-function setTimelineOverride(code, field, raw) {
+function setTimelineOverride(code, field, raw, index) {
   if (!timelineOverrides[code]) timelineOverrides[code] = {};
-  if (TIMELINE_DATE_FIELDS.has(field)) {
+  if (field === "devResponsible") {
+    const baseRow = timelineData.rows.find((row) => row.code === code) || {};
+    const current = normalizeDevResponsible(
+      timelineOverrides[code].devResponsible !== undefined
+        ? timelineOverrides[code].devResponsible
+        : baseRow.devResponsible,
+    );
+    const next = Array.from({ length: DEV_RESPONSIBLE_MAX }, (_, i) => current[i] || "");
+    const slot = Number(index);
+    if (Number.isInteger(slot) && slot >= 0 && slot < DEV_RESPONSIBLE_MAX) {
+      next[slot] = raw;
+    }
+    const cleaned = normalizeDevResponsible(next);
+    timelineOverrides[code].devResponsible = cleaned.length ? cleaned : [];
+  } else if (TIMELINE_DATE_FIELDS.has(field)) {
     timelineOverrides[code][field] = raw === "" ? null : raw;
   } else if (TIMELINE_TEXT_FIELDS.has(field)) {
     timelineOverrides[code][field] = text(raw);
@@ -457,6 +519,8 @@ function setTimelineOverride(code, field, raw) {
     timelineOverrides[code][field] = text(raw);
   }
   saveTimelineOverrides();
+  // Keep focus / sibling name inputs while editing DEV RESPONSIBLE slots.
+  if (field === "devResponsible") return;
   renderTimeline();
 }
 
@@ -497,7 +561,13 @@ function exportMergedJson() {
     timeline: {
       ...timelineData,
       updatedAt: new Date().toISOString().slice(0, 10),
-      rows: timelineData.rows.map(getTimelineRow),
+      rows: timelineData.rows.map((row) => {
+        const merged = getTimelineRow(row);
+        return {
+          ...merged,
+          devResponsible: merged.devResponsible,
+        };
+      }),
     },
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -525,7 +595,7 @@ els.timelineBody?.addEventListener("change", (event) => {
   const code = target.dataset.timelineCode;
   const field = target.dataset.field;
   if (!code || !field) return;
-  setTimelineOverride(code, field, target.value);
+  setTimelineOverride(code, field, target.value, target.dataset.index);
 });
 
 els.editMode.addEventListener("change", render);
