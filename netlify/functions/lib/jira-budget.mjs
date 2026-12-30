@@ -113,26 +113,46 @@ export async function syncBudgetFromJira() {
     syncedAt: new Date().toISOString(),
     unit: "MD",
     secondsPerMd: SECONDS_PER_MD,
-    schedule: "Mon–Fri 16:30 Europe/Warsaw",
+    schedule: "Mon–Fri ~15:00 Europe/Warsaw (retries until synced)",
     byCode,
     meta,
   };
 }
 
-/** True when local Warsaw time is weekday 16:25–16:35 (handles CET/CEST). */
-export function isWarsawWeekdayBudgetWindow(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
+/** Calendar YYYY-MM-DD in Europe/Warsaw. */
+export function warsawDateKey(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Warsaw",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/** True when local Warsaw time is Mon–Fri. */
+export function isWarsawWeekday(date = new Date()) {
+  const weekday = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Warsaw",
     weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
+  }).format(date);
+  return !["Sat", "Sun"].includes(weekday);
+}
 
-  const get = (type) => parts.find((p) => p.type === type)?.value;
-  const weekday = get("weekday");
-  const hour = Number(get("hour"));
-  const minute = Number(get("minute"));
-  const isWeekday = !["Sat", "Sun"].includes(weekday);
-  return isWeekday && hour === 16 && minute >= 25 && minute <= 35;
+/**
+ * True when syncedAt falls on today's Warsaw calendar date.
+ * Used so schedule retries stop after the first successful sync of the day.
+ */
+export function alreadySyncedTodayWarsaw(syncedAt, date = new Date()) {
+  if (!syncedAt) return false;
+  const synced = new Date(syncedAt);
+  if (Number.isNaN(synced.getTime())) return false;
+  return warsawDateKey(synced) === warsawDateKey(date);
+}
+
+/**
+ * @deprecated Prefer isWarsawWeekday + alreadySyncedTodayWarsaw.
+ * Kept for Netlify legacy schedule callers.
+ */
+export function isWarsawWeekdayBudgetWindow(date = new Date()) {
+  return isWarsawWeekday(date);
 }

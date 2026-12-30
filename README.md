@@ -30,7 +30,7 @@ Open http://localhost:8765
 Budget used = sum of Jira **Original Estimate** per discipline filter, in MD (`seconds / 28800`, 1 MD = 8h).
 
 - Snapshot: `data/budget-used.json`
-- Auto-refresh: GitHub Action **Sync Budget used (Jira)** — Mon–Fri ~16:30 Europe/Warsaw
+- Auto-refresh: GitHub Action **Sync Budget used (Jira)** — Mon–Fri ~15:00 Europe/Warsaw (retries every 30 min until that day’s sync succeeds)
 
 ### Secrets (repo → Settings → Secrets and variables → Actions)
 

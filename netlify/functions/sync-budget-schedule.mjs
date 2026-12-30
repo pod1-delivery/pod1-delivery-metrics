@@ -1,16 +1,19 @@
-import { isWarsawWeekdayBudgetWindow } from "./lib/jira-budget.mjs";
+import {
+  alreadySyncedTodayWarsaw,
+  isWarsawWeekday,
+} from "./lib/jira-budget.mjs";
 
 /**
- * Cron is UTC-only. Fire at 14:30 and 15:30 UTC Mon–Fri, then keep only the
- * run that lands in the Warsaw 16:30 window (CET/CEST aware).
+ * Legacy Netlify schedule (Pages is primary). Same retry idea as GitHub Actions:
+ * fire repeatedly around ~15:00 Warsaw; skip weekends / already-synced-today.
  */
 export const config = {
-  schedule: "30 14,15 * * 1-5",
+  schedule: "0,30 13-16 * * 1-5",
 };
 
 export default async () => {
-  if (!isWarsawWeekdayBudgetWindow()) {
-    console.log("Skipping: outside Warsaw Mon–Fri 16:30 window");
+  if (!isWarsawWeekday()) {
+    console.log("Skipping: weekend in Europe/Warsaw");
     return;
   }
 
@@ -18,6 +21,14 @@ export default async () => {
   const secret = process.env.SYNC_SECRET;
   if (!base || !secret) {
     throw new Error("Missing URL/DEPLOY_PRIME_URL or SYNC_SECRET");
+  }
+
+  // Optional: if a previous run already wrote today's snapshot via Pages/API, skip.
+  // Without a shared store Netlify still triggers; bg sync is idempotent enough.
+  const existingSyncedAt = process.env.LAST_BUDGET_SYNCED_AT || null;
+  if (alreadySyncedTodayWarsaw(existingSyncedAt)) {
+    console.log(`Skipping: already synced today · syncedAt=${existingSyncedAt}`);
+    return;
   }
 
   const res = await fetch(`${base}/.netlify/functions/sync-budget-bg`, {

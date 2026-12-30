@@ -1,9 +1,13 @@
 name: Sync Budget used (Jira)
 
-# Mon–Fri ~16:30 Europe/Warsaw (UTC cron covers CET/CEST; script re-checks Warsaw window)
+# Target ~15:00 Europe/Warsaw year-round:
+#   CET  (UTC+1) → 14:00 UTC
+#   CEST (UTC+2) → 13:00 UTC
+# Cron every 30 min 13:00–16:30 UTC Mon–Fri; script skips once today's sync exists
+# (handles GitHub Actions schedule delay by retrying until success).
 on:
   schedule:
-    - cron: "30 14,15 * * 1-5"
+    - cron: "0,30 13-16 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +26,7 @@ jobs:
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
           JIRA_HOST: ${{ secrets.JIRA_HOST }}
-          REQUIRE_WARSAW_WINDOW: ${{ github.event_name == 'schedule' }}
+          SKIP_IF_SYNCED_TODAY: ${{ github.event_name == 'schedule' }}
         run: node ./scripts/sync-budget.mjs
       - name: Commit snapshot
         run: |

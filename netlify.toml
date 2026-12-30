@@ -7,7 +7,7 @@
   directory = "netlify/functions"
 
 [functions."sync-budget-schedule"]
-  schedule = "30 14,15 * * 1-5"
+  schedule = "0,30 13-16 * * 1-5"
 
 [[redirects]]
   from = "/api/budget-used"

@@ -280,6 +280,22 @@ function getRow(disc) {
   };
 }
 
+/** e.g. "30 Dec 2026, 16:12 (Warsaw)" from ISO syncedAt */
+function formatSyncedAtWarsaw(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const formatted = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Warsaw",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(d);
+  return `${formatted} (Warsaw)`;
+}
+
 function formatVariance(value) {
   const n = num(value);
   if (n === null) return { html: "—", className: "variance-cell" };
@@ -422,8 +438,8 @@ function render() {
     0,
   );
   els.budgetSyncMeta.textContent = budgetSyncedAt
-    ? `Budget used synced from Jira · ${budgetSyncedAt} · ${ticketTotal} tickets · auto Mon–Fri 16:30 Warsaw · MD = Σ Original Estimate / 8h`
-    : "Budget used: waiting for Jira sync (Mon–Fri 16:30 Warsaw)";
+    ? `Budget used updated ${formatSyncedAtWarsaw(budgetSyncedAt)} · ${ticketTotal} tickets · auto Mon–Fri ~15:00 Warsaw · MD = Σ Original Estimate / 8h`
+    : "Budget used: waiting for Jira sync (Mon–Fri ~15:00 Warsaw)";
   els.footerSource.textContent = baseData.source
     ? `Source: ${baseData.source}`
     : "";
