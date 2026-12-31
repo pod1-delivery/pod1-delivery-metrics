@@ -1,8 +1,8 @@
 {
-  "syncedAt": "2026-12-29T15:12:17.211Z",
+  "syncedAt": "2026-12-31T20:19:01.526Z",
   "unit": "MD",
   "secondsPerMd": 28800,
-  "schedule": "Mon\u2013Fri 16:30 Europe/Warsaw",
+  "schedule": "Mon–Fri ~15:00 Europe/Warsaw (retries until synced)",
   "byCode": {
     "FBL": 318.02,
     "HOC": 105.53,
@@ -20,16 +20,12 @@
     "TTE": 35.5,
     "WPO": 22.05,
     "BOX": 12.96,
-    "RU7": 0.88,
+    "RU7": 6.4,
     "WRE": 0,
     "HBL": 0,
     "BK3": 0,
     "pGBL": 0,
-    "pBOC": 0,
-    "pFBB": null,
-    "pBDM": null,
-    "pJUD": null,
-    "pTKW": null
+    "pBOC": 0
   },
   "meta": {
     "FBL": {
@@ -40,7 +36,7 @@
     },
     "HOC": {
       "filterId": 30016,
-      "issueCount": 588,
+      "issueCount": 597,
       "seconds": 3039360,
       "md": 105.53
     },
@@ -70,7 +66,7 @@
     },
     "VVO": {
       "filterId": 30018,
-      "issueCount": 385,
+      "issueCount": 386,
       "seconds": 3205020,
       "md": 111.29
     },
@@ -131,8 +127,8 @@
     "RU7": {
       "filterId": 30025,
       "issueCount": 71,
-      "seconds": 25320,
-      "md": 0.88
+      "seconds": 184200,
+      "md": 6.4
     },
     "WRE": {
       "filterId": 30026,
